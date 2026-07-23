@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Timer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    display:grid;
+    place-items:center;
+    background:#f8f8f6;
+    font-family:Inter,sans-serif;
+    color:#111;
+}
+
+.app{
+    text-align:center;
+}
+
+.timer{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+}
+
+.digit{
+    position:relative;
+    width:58px;
+    height:90px;
+    overflow:hidden;
+    perspective:800px;
+}
+
+.digit span{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:82px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    backface-visibility:hidden;
+}
+
+.colon{
+    font-size:82px;
+    font-weight:700;
+    margin:0 4px;
+    opacity:.7;
+    transform:translateY(-3px);
+}
+
+.enter{
+    animation:enter .22s cubic-bezier(.22,1,.36,1) forwards;
+}
+
+.exit{
+    animation:exit .22s cubic-bezier(.22,1,.36,1) forwards;
+}
+
+@keyframes enter{
+
+from{
+    opacity:0;
+    transform:
+        translateY(-30px)
+        rotateX(-90deg);
+}
+
+to{
+    opacity:1;
+    transform:
+        translateY(0)
+        rotateX(0);
+}
+
+}
+
+@keyframes exit{
+
+from{
+    opacity:1;
+    transform:
+        translateY(0)
+        rotateX(0);
+}
+
+to{
+    opacity:0;
+    transform:
+        translateY(30px)
+        rotateX(90deg);
+}
+
+}
+
+.controls{
+    margin-top:45px;
+}
+
+button{
+
+    border:none;
+    background:#111;
+    color:white;
+
+    padding:13px 26px;
+    border-radius:12px;
+
+    cursor:pointer;
+    margin:0 6px;
+
+    font-size:15px;
+    font-weight:600;
+
+    transition:.18s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+button:active{
+    transform:scale(.97);
+}
+
+.hint{
+    margin-top:22px;
+    color:#888;
+    font-size:13px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="timer" id="timer"></div>
+
+<div class="controls">
+<button id="toggle">Start</button>
+<button id="reset">Reset</button>
+</div>
+
+<div class="hint">
+Space → Start / Pause &nbsp;&nbsp; R → Reset
+</div>
+
+</div>
+
+<script>
+
+const timer=document.getElementById("timer");
+
+let seconds=0;
+let running=false;
+let interval;
+
+function createDigit(value){
+
+    const d=document.createElement("div");
+    d.className="digit";
+
+    const s=document.createElement("span");
+    s.textContent=value;
+
+    d.appendChild(s);
+
+    return d;
+
+}
+
+function build(){
+
+    timer.innerHTML="";
+
+    const text="00:00:00";
+
+    for(const c of text){
+
+        if(c===":"){
+
+            const colon=document.createElement("div");
+            colon.className="colon";
+            colon.textContent=":";
+            timer.appendChild(colon);
+
+        }else{
+
+            timer.appendChild(createDigit(c));
+
+        }
+
+    }
+
+}
+
+build();
+
+function format(sec){
+
+    const h=Math.floor(sec/3600);
+    const m=Math.floor((sec%3600)/60);
+    const s=sec%60;
+
+    return [h,m,s]
+        .map(v=>String(v).padStart(2,"0"))
+        .join("");
+
+}
+
+function update(){
+
+    const digits=format(seconds);
+    const boxes=document.querySelectorAll(".digit");
+
+    boxes.forEach((box,index)=>{
+
+        const current=box.lastElementChild.textContent;
+        const next=digits[index];
+
+        if(current===next) return;
+
+        const old=box.lastElementChild;
+
+        old.classList.add("exit");
+
+        const fresh=document.createElement("span");
+        fresh.textContent=next;
+        fresh.className="enter";
+
+        box.appendChild(fresh);
+
+        old.addEventListener("animationend",()=>old.remove(),{
+            once:true
+        });
+
+    });
+
+}
+
+function toggle(){
+
+    running=!running;
+
+    toggleBtn.textContent=running?"Pause":"Start";
+
+    if(running){
+
+        interval=setInterval(()=>{
+
+            seconds++;
+            update();
+
+        },1000);
+
+    }else{
+
+        clearInterval(interval);
+
+    }
+
+}
+
+function reset(){
+
+    running=false;
+    clearInterval(interval);
+    seconds=0;
+
+    toggleBtn.textContent="Start";
+
+    update();
+
+}
+
+const toggleBtn=document.getElementById("toggle");
+
+toggleBtn.onclick=toggle;
+
+document.getElementById("reset").onclick=reset;
+
+document.addEventListener("keydown",e=>{
+
+    if(e.code==="Space"){
+
+        e.preventDefault();
+        toggle();
+
+    }
+
+    if(e.key.toLowerCase()==="r"){
+
+        reset();
+
+    }
+
+});
+
+update();
+
+</script>
+
+</body>
+</html>
