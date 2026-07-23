@@ -1,564 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<head>
-
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 
 <title>Counter</title>
+
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
-
 <circle cx='50' cy='50' r='45' fill='%23111111'/>
-
-<path 
-d='M50 25V50L68 62'
-stroke='white'
-stroke-width='8'
-stroke-linecap='round'
-stroke-linejoin='round'/>
-
+<path d='M50 25V50L68 62' stroke='white' stroke-width='8'
+stroke-linecap='round'/>
 </svg>">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
-
-</head>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
+*{box-sizing:border-box;margin:0}
 
 body{
-    height:100vh;
-    display:grid;
-    place-items:center;
-    background:#f8f8f6;
-    color:#111;
-    font-family:Inter,sans-serif;
-    transition:.35s ease;
+height:100vh;
+display:grid;
+place-items:center;
+background:#f8f8f6;
+color:#111;
+font-family:Inter,sans-serif;
+transition:.3s;
 }
 
 body.dark{
-    background:#111;
-    color:#eee;
+background:#111;
+color:#eee;
 }
 
-.app{
-    text-align:center;
-}
-
+.app{text-align:center}
 
 .timer{
-    display:flex;
-    align-items:center;
-    justify-content:center;
+display:flex;
+align-items:center;
+justify-content:center;
 }
-
 
 .digit{
-    width:58px;
-    height:90px;
-    position:relative;
-    overflow:hidden;
-    perspective:700px;
+width:58px;
+height:90px;
+overflow:hidden;
+position:relative;
+perspective:700px;
 }
-
 
 .digit span{
-
-    position:absolute;
-    inset:0;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    font-size:82px;
-    font-weight:700;
-
-    font-variant-numeric:tabular-nums;
-    backface-visibility:hidden;
-
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:82px;
+font-weight:700;
+font-variant-numeric:tabular-nums;
+backface-visibility:hidden;
 }
-
 
 .colon{
-
-    font-size:82px;
-    font-weight:700;
-    opacity:.65;
-
+font-size:82px;
+font-weight:700;
+opacity:.6;
 }
-
-
 
 .enter{
-
-    animation:
-    enter .25s cubic-bezier(.16,1,.3,1);
-
+animation:in .25s cubic-bezier(.16,1,.3,1);
 }
-
 
 .exit{
-
-    animation:
-    exit .25s cubic-bezier(.16,1,.3,1);
-
+animation:out .25s cubic-bezier(.16,1,.3,1);
 }
 
-
-
-@keyframes enter{
-
-from{
-
-    opacity:0;
-
-    transform:
-    translateY(-18px)
-    rotateX(-80deg);
-
+@keyframes in{
+from{opacity:0;transform:translateY(-18px) rotateX(-80deg)}
+to{opacity:1;transform:none}
 }
 
-
-to{
-
-    opacity:1;
-
-    transform:
-    translateY(0)
-    rotateX(0);
-
+@keyframes out{
+from{opacity:1;transform:none}
+to{opacity:0;transform:translateY(18px) rotateX(80deg)}
 }
 
+.ms{
+margin-top:6px;
+font-size:20px;
+letter-spacing:2px;
+color:#999;
+font-variant-numeric:tabular-nums;
 }
 
-
-
-@keyframes exit{
-
-from{
-
-    opacity:1;
-
-    transform:
-    translateY(0)
-    rotateX(0);
-
-}
-
-
-to{
-
-    opacity:0;
-
-    transform:
-    translateY(18px)
-    rotateX(80deg);
-
-}
-
-}
-
-
+body.dark .ms{color:#666}
 
 .controls{
-
-    margin-top:45px;
-
+margin-top:40px;
 }
-
-
 
 button{
-
-    border:none;
-
-    background:#111;
-    color:white;
-
-    padding:13px 25px;
-
-    border-radius:12px;
-
-    margin:0 5px;
-
-    cursor:pointer;
-
-    font-size:15px;
-    font-weight:600;
-
-    transition:.18s;
-
+border:0;
+padding:13px 24px;
+margin:0 5px;
+border-radius:12px;
+background:#111;
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:.15s;
 }
 
-
-
-button:hover{
-
-    transform:translateY(-2px);
-
-}
-
-
-button:active{
-
-    transform:scale(.96);
-
-}
-
-
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.96)}
 
 body.dark button{
-
-    background:#eee;
-    color:#111;
-
+background:#eee;
+color:#111;
 }
-
-
 
 .hint{
-
-    margin-top:25px;
-
-    font-size:13px;
-
-    color:#888;
-
+margin-top:22px;
+font-size:13px;
+color:#888;
 }
-
-
-
-body.dark .hint{
-
-    color:#777;
-
-}
-
-
 </style>
-
 </head>
 
 <body>
 
-
 <div class="app">
-
 
 <div class="timer" id="timer"></div>
 
+<div class="ms" id="ms">000</div>
 
 <div class="controls">
-
-<button id="toggle">
-Start
-</button>
-
-<button id="reset">
-Reset
-</button>
-
+<button id="start">Start</button>
+<button id="reset">Reset</button>
 </div>
-
 
 <div class="hint">
-Space → Start/Pause &nbsp; • &nbsp; R → Reset &nbsp; • &nbsp; D → Theme
+Space Start/Pause • R Reset • D Theme
 </div>
 
-
 </div>
-
 
 
 <script>
 
-
 const timer=document.getElementById("timer");
+const ms=document.getElementById("ms");
+const start=document.getElementById("start");
 
-const toggle=document.getElementById("toggle");
-
-const reset=document.getElementById("reset");
-
-
-let seconds=0;
-
-let running=false;
-
-let interval;
+let sec=0, milli=0, running=false;
+let clock, fast;
 
 
-
-function createDigit(value){
-
-    const box=document.createElement("div");
-
-    box.className="digit";
-
-
-    const span=document.createElement("span");
-
-    span.textContent=value;
-
-
-    box.appendChild(span);
-
-
-    return box;
-
+function makeDigit(n){
+let d=document.createElement("div");
+d.className="digit";
+d.innerHTML=`<span>${n}</span>`;
+return d;
 }
 
 
-
 function build(){
+timer.innerHTML="";
 
-    timer.innerHTML="";
-
-
-    "00:00:00".split("").forEach(c=>{
-
-
-        if(c===":"){
-
-            const colon=document.createElement("div");
-
-            colon.className="colon";
-
-            colon.textContent=":";
-
-            timer.appendChild(colon);
-
-
-        }else{
-
-            timer.appendChild(createDigit(c));
-
-        }
-
-
-    });
-
+"00:00:00".split("").forEach(x=>{
+if(x==":"){
+let c=document.createElement("div");
+c.className="colon";
+c.textContent=":";
+timer.appendChild(c);
+}else{
+timer.appendChild(makeDigit(x));
+}
+});
 }
 
 
 build();
 
 
-
 function format(){
 
-    let h=Math.floor(seconds/3600);
+let h=Math.floor(sec/3600);
+let m=Math.floor(sec%3600/60);
+let s=sec%60;
 
-    let m=Math.floor((seconds%3600)/60);
-
-    let s=seconds%60;
-
-
-    return [h,m,s]
-    .map(x=>String(x).padStart(2,"0"))
-    .join("");
+return [h,m,s]
+.map(x=>String(x).padStart(2,"0"))
+.join("");
 
 }
-
 
 
 function update(){
 
+let value=format();
 
-    const value=format();
+document.querySelectorAll(".digit")
+.forEach((d,i)=>{
 
-    const digits=document.querySelectorAll(".digit");
+let old=d.lastChild;
 
+if(old.textContent==value[i])return;
 
-    digits.forEach((box,i)=>{
+old.className="exit";
 
+let n=document.createElement("span");
+n.textContent=value[i];
+n.className="enter";
 
-        const old=box.lastElementChild;
+d.appendChild(n);
 
+old.onanimationend=()=>old.remove();
 
-        if(old.textContent===value[i])
-            return;
-
-
-        old.classList.add("exit");
-
-
-        const next=document.createElement("span");
-
-        next.textContent=value[i];
-
-        next.className="enter";
-
-
-        box.appendChild(next);
-
-
-        old.addEventListener(
-            "animationend",
-            ()=>old.remove(),
-            {once:true}
-        );
-
-
-    });
-
+});
 
 }
 
 
+function toggle(){
 
+running=!running;
+start.textContent=running?"Pause":"Start";
 
-function startPause(){
+if(running){
 
+clock=setInterval(()=>{
+sec++;
+update();
+},1000);
 
-    running=!running;
+fast=setInterval(()=>{
+milli+=10;
 
+if(milli>=1000)milli=0;
 
-    toggle.textContent=
-    running ? "Pause" : "Start";
+ms.textContent=String(milli).padStart(3,"0");
 
+},10);
 
+}else{
 
-    if(running){
+clearInterval(clock);
+clearInterval(fast);
 
-
-        interval=setInterval(()=>{
-
-            seconds++;
-
-            update();
-
-        },1000);
-
-
-    }else{
-
-        clearInterval(interval);
-
-    }
-
+}
 
 }
 
 
+function reset(){
 
-function resetTimer(){
+clearInterval(clock);
+clearInterval(fast);
 
+running=false;
+sec=0;
+milli=0;
 
-    clearInterval(interval);
+start.textContent="Start";
 
+ms.textContent="000";
 
-    running=false;
-
-    seconds=0;
-
-
-    toggle.textContent="Start";
-
-
-    update();
-
+update();
 
 }
 
 
+function theme(){
 
-toggle.onclick=startPause;
+let dark=document.body.classList.toggle("dark");
 
-reset.onclick=resetTimer;
+localStorage.theme=dark?"dark":"light";
+
+}
 
 
+start.onclick=toggle;
 
+document.getElementById("reset").onclick=reset;
 
-// Keyboard shortcuts
 
 document.addEventListener("keydown",e=>{
 
+if(e.code==="Space"){
+e.preventDefault();
+toggle();
+}
 
-    if(e.code==="Space"){
+if(e.key==="r")reset();
 
-        e.preventDefault();
-
-        startPause();
-
-    }
-
-
-
-    if(e.key.toLowerCase()==="r"){
-
-        resetTimer();
-
-    }
-
-
-
-    if(e.key.toLowerCase()==="d"){
-
-        const dark=
-        document.body.classList.contains("dark");
-
-
-        applyTheme(
-            dark ? "light" : "dark"
-        );
-
-    }
-
+if(e.key==="d")theme();
 
 });
 
 
-
-
-// Theme
-
-function applyTheme(mode){
-
-    if(mode==="dark"){
-
-        document.body.classList.add("dark");
-
-    }else{
-
-        document.body.classList.remove("dark");
-
-    }
-
-
-    localStorage.setItem(
-        "theme",
-        mode
-    );
-
-}
-
-
-
-const savedTheme=localStorage.getItem("theme");
-
-
-if(savedTheme){
-
-    applyTheme(savedTheme);
-
-}
-
+if(localStorage.theme==="dark")
+document.body.classList.add("dark");
 
 
 update();
 
-
 </script>
-
 
 </body>
 </html>
